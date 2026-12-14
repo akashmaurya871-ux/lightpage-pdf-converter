@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1726">
+  <meta name="description" content="Convert black-background PDFs to white pages in bulk, privately in your browser.">
+  <title>LightPage — PDF background converter</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.2/dist/jszip.min.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><span></span></span><span>LightPage</span></div>
+      <span class="top-note">A calmer way to read your notes</span>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> BULK PDF CONVERTER</span>
+          <h1 id="hero-title">Turn dark PDF pages <em>light.</em></h1>
+          <p>Change black lecture slides to white pages, keep the writing readable, and download every converted PDF together.</p>
+          <div class="hero-facts"><span><b>01</b> Add PDFs</span><span class="fact-line"></span><span><b>02</b> Convert</span><span class="fact-line"></span><span><b>03</b> Download ZIP</span></div>
+        </div>
+        <div class="preview-art" aria-hidden="true">
+          <div class="art-page dark-page"><div class="art-lines"><i></i><i></i><i></i></div><span class="art-symbol">∑</span></div>
+          <div class="art-page light-page"><div class="art-lines"><i></i><i></i><i></i></div><span class="art-symbol">∑</span></div>
+          <div class="art-badge">DARK <span>→</span> LIGHT</div>
+        </div>
+      </section>
+
+      <section class="workspace" aria-labelledby="workspace-title">
+        <div class="section-head"><div><span class="section-kicker">YOUR WORKSPACE</span><h2 id="workspace-title">Convert your files</h2></div><span class="local-pill"><span></span> Files stay on your device</span></div>
+
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose PDF files or drop them here">
+          <div class="upload-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 22V7m0 0-6 6m6-6 6 6M6 22v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <strong>Drop your PDF files here</strong>
+          <span>or <span class="choose-link">browse files</span> to select several at once</span>
+          <small>PDF files only · Multiple files supported</small>
+          <input id="fileInput" type="file" accept=".pdf,application/pdf" multiple hidden>
+        </div>
+
+        <div id="queuePanel" class="queue-panel" hidden>
+          <div class="queue-head"><h3>Selected files <span id="fileCount">0</span></h3><button id="clearBtn" class="text-button" type="button">Clear all</button></div>
+          <ul id="fileList" class="file-list" aria-live="polite"></ul>
+        </div>
+
+        <div class="action-row"><div class="setting"><label for="quality">Output quality</label><select id="quality"><option value="1.5">Standard · smaller files</option><option value="2" selected>High · sharper notes</option></select></div><button id="convertBtn" class="primary-button" type="button" disabled>Convert &amp; download ZIP</button></div>
+        <div id="progressPanel" class="progress-panel" hidden><div class="progress-copy"><span id="progressText">Preparing…</span><span id="progressPercent">0%</span></div><div class="progress-track"><div id="progressBar"></div></div></div>
+        <p id="notice" class="notice" role="status" aria-live="polite">Your files are processed in this browser. Nothing is uploaded.</p>
+        <p class="format-note">Converted pages are saved as images inside new PDFs, so selectable text may not carry over.</p>
+      </section>
+
+      <section class="details"><div><span class="detail-icon">◐</span><h3>Built for dark slides</h3><p>Black backgrounds become white. White handwriting becomes dark, while colored marks stay distinguishable.</p></div><div><span class="detail-icon">▣</span><h3>Keep your originals</h3><p>Converted PDFs are saved as new files. Your source files are never edited.</p></div><div><span class="detail-icon">⌁</span><h3>One download</h3><p>Add a batch and receive one ZIP containing a converted copy of each PDF.</p></div></section>
+    </main>
+    <footer>LightPage <span>·</span> Made for easier reading and printing</footer>
+  </div>
+</body>
+</html>
