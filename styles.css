@@ -64,3 +64,27 @@ body{
   .download-file{order:4;margin-left:47px}
   .remove-file{margin-left:auto}
 }
+
+.tool-link{text-decoration:none;color:#2b69c7;font-weight:750}
+.tool-link:hover,.tool-link:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.photo-workspace{margin-top:30px;scroll-margin-top:24px}
+.photo-intro{color:#64748b;margin:-9px 0 25px;line-height:1.55}
+.photo-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px}
+.photo-source{min-height:245px;border:2px dashed #bacde7;background:#f8fbff;border-radius:16px;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.photo-choose{display:inline-flex;align-items:center;justify-content:center;background:#e6f0ff;color:#205eb5;border:1px solid #a9c8f1;border-radius:10px;padding:12px 20px;font-size:14px;font-weight:750;cursor:pointer}
+.photo-choose:hover,.photo-choose:focus-visible{background:#d8eaff}
+.photo-details{font-size:13px;color:#687b92;overflow-wrap:anywhere;line-height:1.5;margin:14px 0 0}
+.photo-preview{width:100%;margin-top:16px;border-radius:10px;overflow:hidden;background:#eaf0f6;display:grid;place-items:center}
+.photo-preview[hidden]{display:none}
+.photo-preview img{display:block;max-width:100%;max-height:230px;object-fit:contain}
+.photo-form{display:flex;flex-direction:column;align-items:flex-start;gap:17px}
+.photo-dimensions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%}
+.photo-form .setting{width:100%}
+.photo-form .setting input[type=number],.photo-form .setting select{width:100%;min-width:0;min-height:45px;border:1px solid #d8e2ee;border-radius:9px;padding:11px 14px;font:inherit;font-size:14px;color:#34465c;background-color:#fff}
+.photo-form .setting select{padding-right:38px}
+.photo-form .setting input:focus-visible,.photo-form .setting select:focus-visible{outline:2px solid #5b91de;outline-offset:2px}
+.ratio-choice{display:flex;align-items:center;gap:8px;font-size:14px;color:#52647a;cursor:pointer}
+.ratio-choice input{accent-color:#286bd3;width:17px;height:17px}
+.photo-form .primary-button{margin-top:auto}
+@media(max-width:700px){.photo-layout{grid-template-columns:1fr}.photo-source{min-height:180px}.photo-dimensions{gap:10px}.photo-workspace{margin-top:22px}}
+
