@@ -56,7 +56,19 @@ function renderQueue() {
     remove.textContent = '×';
     remove.disabled = busy;
     remove.addEventListener('click', () => { files.splice(index, 1); renderQueue(); });
-    li.append(icon, name, size, status, remove);
+    li.append(icon, name, size);
+    if (item.result) {
+      const download = document.createElement('button');
+      download.type = 'button';
+      download.className = 'download-file';
+      download.textContent = 'Download PDF';
+      download.setAttribute('aria-label', `Download converted ${item.file.name}`);
+      download.addEventListener('click', () => downloadPdf(item.result));
+      li.append(download);
+    } else {
+      li.append(status);
+    }
+    li.append(remove);
     fileList.append(li);
   });
 }
@@ -243,13 +255,24 @@ function safeFilename(name) {
   return name.replace(/[\\/:*?"<>|]/g, '_').replace(/\.pdf$/i, '') || 'document';
 }
 
+function downloadPdf(result) {
+  const url = URL.createObjectURL(new Blob([result.bytes], { type: 'application/pdf' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = result.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 convertBtn.addEventListener('click', async () => {
   if (busy || !files.length) return;
-  if (!window.PDFLib || !window.JSZip) { setNotice('PDF tools could not load. Check your connection and refresh the page.', 'error'); return; }
+  if (!window.PDFLib) { setNotice('PDF tools could not load. Check your connection and refresh the page.', 'error'); return; }
   busy = true;
+  for (const item of files) { item.result = null; item.status = 'Ready'; }
   renderQueue();
-  setNotice('Converting PDFs. Keep this tab open until the download starts.');
-  const zip = new JSZip();
+  setNotice('Converting PDFs. Keep this tab open until conversion finishes.');
   let succeeded = 0;
   let failed = 0;
   const names = new Set();
@@ -264,7 +287,7 @@ convertBtn.addEventListener('click', async () => {
         let suffix = 2;
         while (names.has(name.toLowerCase())) name = `${safeFilename(item.file.name)}_white_${suffix++}.pdf`;
         names.add(name.toLowerCase());
-        zip.file(name, pdf);
+        item.result = { bytes: pdf, name };
         item.status = 'Done';
         succeeded++;
       } catch (error) {
@@ -275,17 +298,14 @@ convertBtn.addEventListener('click', async () => {
       renderQueue();
     }
     if (!succeeded) throw new Error('No PDFs could be converted. Check that the files open normally.');
-    updateProgress(1, 'Packing your ZIP file…');
-    const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 3 } });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'LightPage_converted_PDFs.zip';
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-    setNotice(`${succeeded} converted PDF${succeeded === 1 ? '' : 's'} downloaded${failed ? `; ${failed} could not be converted` : ''}.`, failed ? 'error' : 'success');
+    updateProgress(1, 'PDF conversion complete');
+    if (files.length === 1) downloadPdf(files[0].result);
+    setNotice(
+      files.length === 1
+        ? `Converted PDF downloaded${failed ? `; ${failed} could not be converted` : ''}.`
+        : `${succeeded} converted PDF${succeeded === 1 ? '' : 's'} ready. Select Download PDF beside each file${failed ? `; ${failed} could not be converted` : ''}.`,
+      failed ? 'error' : 'success'
+    );
   } catch (error) {
     console.error(error);
     setNotice(error.message || 'Conversion failed. Please try again.', 'error');

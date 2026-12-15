@@ -36,3 +36,27 @@ body{
       linear-gradient(145deg,#fff7f5,#f4f5ff 55%,#f4fcff);
   }
 }
+
+.download-file{
+  margin-left:auto;
+  border:1px solid #bcd2f1;
+  border-radius:8px;
+  background:#eaf3ff;
+  color:#1858ae;
+  padding:8px 10px;
+  font:inherit;
+  font-size:13px;
+  font-weight:750;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.download-file:hover,.download-file:focus-visible{
+  background:#d7eaff;
+  border-color:#6fa3e7;
+}
+@media(max-width:700px){
+  .file-list li{flex-wrap:wrap}
+  .file-name{max-width:calc(100% - 105px)}
+  .download-file{order:4;margin-left:47px}
+  .remove-file{margin-left:auto}
+}
