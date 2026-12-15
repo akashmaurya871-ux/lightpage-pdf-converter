@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d1726">
-  <meta name="description" content="Convert black-background PDFs to white pages in bulk, privately in your browser.">
+  <meta name="description" content="Convert dark PDF pages and resize photos privately in your browser.">
   <title>LightPage — PDF background converter</title>
-  <link rel="stylesheet" href="./styles.css?v=colors1">
+  <link rel="stylesheet" href="./styles.css?v=photo1">
   <script defer src="./vendor/pdf-lib.min.js"></script>
   <script type="module" src="./app.js?v=colors1"></script>
+  <script defer src="./photo.js?v=photo1"></script>
 </head>
 <body>
   <div class="shell">
     <header class="topbar">
       <div class="brand"><span class="brand-mark" aria-hidden="true"><span></span></span><span>LightPage</span></div>
-      <span class="top-note">A calmer way to read your notes</span>
+      <a class="top-note tool-link" href="#photo-resizer">Resize a photo ↓</a>
     </header>
 
     <main>
@@ -54,9 +55,33 @@
         <p class="format-note">Light background colors keep dark text easiest to read. Converted pages are saved as images inside new PDFs, so selectable text may not carry over.</p>
       </section>
 
+      <section class="workspace photo-workspace" id="photo-resizer" aria-labelledby="photo-title">
+        <div class="section-head"><div><span class="section-kicker">PHOTO TOOL</span><h2 id="photo-title">Resize a photo</h2></div><span class="local-pill"><span></span> Photo stays on your device</span></div>
+        <p class="photo-intro">Choose a JPG, PNG, or WebP image, set its new size, then download it.</p>
+        <div class="photo-layout">
+          <div class="photo-source">
+            <label class="photo-choose" for="photoInput">Choose photo</label>
+            <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+            <p id="photoDetails" class="photo-details">No photo selected</p>
+            <div id="photoPreview" class="photo-preview" hidden><img id="photoPreviewImage" alt="Selected photo preview"></div>
+          </div>
+          <form id="photoForm" class="photo-form">
+            <div class="photo-dimensions">
+              <div class="setting"><label for="photoWidth">Width (pixels)</label><input id="photoWidth" type="number" min="1" max="12000" required disabled></div>
+              <div class="setting"><label for="photoHeight">Height (pixels)</label><input id="photoHeight" type="number" min="1" max="12000" required disabled></div>
+            </div>
+            <label class="ratio-choice"><input id="photoRatio" type="checkbox" checked> Keep original proportions</label>
+            <div class="setting"><label for="photoFormat">Save as</label><select id="photoFormat"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>
+            <button id="photoResizeBtn" class="primary-button" type="submit" disabled>Resize and download</button>
+          </form>
+        </div>
+        <p id="photoNotice" class="notice" role="status" aria-live="polite">Photos are resized in your browser.</p>
+      </section>
+
       <section class="details"><div><span class="detail-icon">◐</span><h3>Built for dark slides</h3><p>Choose a light page color. White handwriting becomes dark, while colored marks stay distinguishable.</p></div><div><span class="detail-icon">▣</span><h3>Keep your originals</h3><p>Converted PDFs are saved as new files. Your source files are never edited.</p></div><div><span class="detail-icon">⌁</span><h3>Direct PDF downloads</h3><p>One file downloads as a PDF automatically. For a batch, download each converted PDF beside its file name.</p></div></section>
     </main>
     <footer>LightPage <span>·</span> Made for easier reading and printing</footer>
   </div>
 </body>
 </html>
+
