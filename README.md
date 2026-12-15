@@ -10,4 +10,4 @@ Converted pages are stored as images inside the output PDFs, so selectable text 
 
 ## Source
 
-This is a static site. `index.html`, `styles.css`, and `app.js` are published directly with GitHub Pages. PDF.js and pdf-lib load from pinned CDN versions.
+This is a static site. `index.html`, `styles.css`, and `app.js` are published directly with GitHub Pages. PDF.js and pdf-lib are included in `vendor/` so conversion does not depend on an external CDN. Their license notices are in the same folder.
