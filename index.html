@@ -48,13 +48,13 @@
           <ul id="fileList" class="file-list" aria-live="polite"></ul>
         </div>
 
-        <div class="action-row"><div class="setting"><label for="quality">Output quality</label><select id="quality"><option value="1.5">Standard · smaller files</option><option value="2" selected>High · sharper notes</option></select></div><button id="convertBtn" class="primary-button" type="button" disabled>Convert to PDF</button></div>
+        <div class="action-row"><div class="settings"><div class="setting"><label for="quality">Output quality</label><select id="quality"><option value="1.5">Standard · smaller files</option><option value="2" selected>High · sharper notes</option></select></div><div class="setting"><label for="backgroundColor">Page background</label><select id="backgroundColor"><option value="#ffffff" selected>White</option><option value="#fff4dc">Warm cream</option><option value="#e8f3ff">Soft blue</option><option value="#e9f8ed">Soft green</option><option value="custom">Custom color</option></select></div><div class="setting custom-color" id="customColorSetting" hidden><label for="customColor">Choose color</label><input id="customColor" type="color" value="#f6e8ff"></div></div><button id="convertBtn" class="primary-button" type="button" disabled>Convert to PDF</button></div>
         <div id="progressPanel" class="progress-panel" hidden><div class="progress-copy"><span id="progressText">Preparing…</span><span id="progressPercent">0%</span></div><div class="progress-track"><div id="progressBar"></div></div></div>
         <p id="notice" class="notice" role="status" aria-live="polite">Your files are processed in this browser. Nothing is uploaded.</p>
-        <p class="format-note">Converted pages are saved as images inside new PDFs, so selectable text may not carry over.</p>
+        <p class="format-note">Light background colors keep dark text easiest to read. Converted pages are saved as images inside new PDFs, so selectable text may not carry over.</p>
       </section>
 
-      <section class="details"><div><span class="detail-icon">◐</span><h3>Built for dark slides</h3><p>Black backgrounds become white. White handwriting becomes dark, while colored marks stay distinguishable.</p></div><div><span class="detail-icon">▣</span><h3>Keep your originals</h3><p>Converted PDFs are saved as new files. Your source files are never edited.</p></div><div><span class="detail-icon">⌁</span><h3>Direct PDF downloads</h3><p>One file downloads as a PDF automatically. For a batch, download each converted PDF beside its file name.</p></div></section>
+      <section class="details"><div><span class="detail-icon">◐</span><h3>Built for dark slides</h3><p>Choose a light page color. White handwriting becomes dark, while colored marks stay distinguishable.</p></div><div><span class="detail-icon">▣</span><h3>Keep your originals</h3><p>Converted PDFs are saved as new files. Your source files are never edited.</p></div><div><span class="detail-icon">⌁</span><h3>Direct PDF downloads</h3><p>One file downloads as a PDF automatically. For a batch, download each converted PDF beside its file name.</p></div></section>
     </main>
     <footer>LightPage <span>·</span> Made for easier reading and printing</footer>
   </div>

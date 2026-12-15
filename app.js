@@ -10,6 +10,9 @@ const fileCount = document.querySelector('#fileCount');
 const clearBtn = document.querySelector('#clearBtn');
 const convertBtn = document.querySelector('#convertBtn');
 const quality = document.querySelector('#quality');
+const backgroundColor = document.querySelector('#backgroundColor');
+const customColor = document.querySelector('#customColor');
+const customColorSetting = document.querySelector('#customColorSetting');
 const progressPanel = document.querySelector('#progressPanel');
 const progressText = document.querySelector('#progressText');
 const progressPercent = document.querySelector('#progressPercent');
@@ -33,6 +36,8 @@ function renderQueue() {
   convertBtn.disabled = busy || files.length === 0;
   clearBtn.disabled = busy;
   quality.disabled = busy;
+  backgroundColor.disabled = busy;
+  customColor.disabled = busy;
   fileList.replaceChildren();
   files.forEach((item, index) => {
     const li = document.createElement('li');
@@ -93,6 +98,12 @@ for (const eventName of ['dragenter', 'dragover']) dropzone.addEventListener(eve
 for (const eventName of ['dragleave', 'drop']) dropzone.addEventListener(eventName, event => { event.preventDefault(); dropzone.classList.remove('dragover'); });
 dropzone.addEventListener('drop', event => addFiles(event.dataTransfer.files));
 clearBtn.addEventListener('click', () => { files.length = 0; progressPanel.hidden = true; renderQueue(); setNotice('Your files are processed in this browser. Nothing is uploaded.'); });
+backgroundColor.addEventListener('change', () => { customColorSetting.hidden = backgroundColor.value !== 'custom'; });
+
+function selectedBackground() {
+  const hex = backgroundColor.value === 'custom' ? customColor.value : backgroundColor.value;
+  return [1, 3, 5].map(index => parseInt(hex.slice(index, index + 2), 16));
+}
 
 function isDarkPage(data, width, height) {
   let dark = 0;
@@ -169,9 +180,20 @@ function localColorPeak(data, width, height, x, y, current) {
   return peak;
 }
 
-function recolor(imageData) {
+function recolor(imageData, background) {
   const { data, width, height } = imageData;
-  if (!isDarkPage(data, width, height)) return false;
+  if (!isDarkPage(data, width, height)) {
+    if (background.every(channel => channel === 255)) return false;
+    for (let p = 0; p < data.length; p += 4) {
+      const r = data[p], g = data[p+1], b = data[p+2];
+      const high = Math.max(r, g, b), low = Math.min(r, g, b);
+      if (high - low < 18) {
+        const amount = (r + g + b) / (3 * 255);
+        for (let channel = 0; channel < 3; channel++) data[p + channel] = Math.round(background[channel] * amount);
+      }
+    }
+    return true;
+  }
   const original = new Uint8ClampedArray(data);
   const distance = Math.max(8, Math.round(width / 200));
   const colorBlock = findLargeColorBlock(original, width, height);
@@ -179,17 +201,17 @@ function recolor(imageData) {
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const p = (y * width + x) * 4;
-      if (lightMarginRows[y]) { data[p] = data[p+1] = data[p+2] = 255; continue; }
+      if (lightMarginRows[y]) { for (let channel = 0; channel < 3; channel++) data[p + channel] = background[channel]; continue; }
       if (colorBlock && x >= colorBlock.left && x <= colorBlock.right && y >= colorBlock.top && y <= colorBlock.bottom) continue;
       const r = original[p], g = original[p+1], b = original[p+2];
       const high = Math.max(r,g,b), low = Math.min(r,g,b);
       if (high - low < Math.max(12, high * .14)) {
         if (high > 150) {
           const brightNeighbors = Number(isBrightNeutral(original,width,height,x-distance,y)) + Number(isBrightNeutral(original,width,height,x+distance,y)) + Number(isBrightNeutral(original,width,height,x,y-distance)) + Number(isBrightNeutral(original,width,height,x,y+distance));
-          if (brightNeighbors >= 3) { data[p] = data[p+1] = data[p+2] = 255; continue; }
+          if (brightNeighbors >= 3) { for (let channel = 0; channel < 3; channel++) data[p + channel] = background[channel]; continue; }
         }
         const v = 255 - Math.round((r+g+b)/3);
-        data[p] = data[p+1] = data[p+2] = v;
+        for (let channel = 0; channel < 3; channel++) data[p + channel] = Math.round(background[channel] * v / 255);
       } else {
         // Estimate stroke opacity from nearby pixels, so naturally dark colors
         // remain solid rather than turning pale on the new white background.
@@ -197,9 +219,9 @@ function recolor(imageData) {
         const hueR = r / high, hueG = g / high, hueB = b / high;
         const hueLuminance = .2126*hueR + .7152*hueG + .0722*hueB;
         const peakInk = Math.min(220, 105 / Math.max(.1, hueLuminance));
-        data[p] = Math.round(255*(1-opacity) + peakInk*hueR*opacity);
-        data[p+1] = Math.round(255*(1-opacity) + peakInk*hueG*opacity);
-        data[p+2] = Math.round(255*(1-opacity) + peakInk*hueB*opacity);
+        data[p] = Math.round(background[0]*(1-opacity) + peakInk*hueR*opacity);
+        data[p+1] = Math.round(background[1]*(1-opacity) + peakInk*hueG*opacity);
+        data[p+2] = Math.round(background[2]*(1-opacity) + peakInk*hueB*opacity);
       }
     }
   }
@@ -218,7 +240,7 @@ async function canvasJpeg(canvas) {
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? blob.arrayBuffer().then(resolve, reject) : reject(new Error('Could not export page image')), 'image/jpeg', .95));
 }
 
-async function convertFile(file, fileIndex, totalFiles) {
+async function convertFile(file, fileIndex, totalFiles, background) {
   const input = new Uint8Array(await file.arrayBuffer());
   const loadingTask = pdfjsLib.getDocument({ data: input, useSystemFonts: true });
   const source = await loadingTask.promise;
@@ -237,7 +259,7 @@ async function convertFile(file, fileIndex, totalFiles) {
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       await page.render({ canvasContext: ctx, viewport, background: '#ffffff' }).promise;
       const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      if (recolor(pixels)) ctx.putImageData(pixels, 0, 0);
+      if (recolor(pixels, background)) ctx.putImageData(pixels, 0, 0);
       const image = await output.embedJpg(await canvasJpeg(canvas));
       const outPage = output.addPage([native.width, native.height]);
       outPage.drawImage(image, { x: 0, y: 0, width: native.width, height: native.height });
@@ -276,16 +298,18 @@ convertBtn.addEventListener('click', async () => {
   let succeeded = 0;
   let failed = 0;
   const names = new Set();
+  const background = selectedBackground();
+  const suffix = background.every(channel => channel === 255) ? 'white' : 'colored';
   try {
     for (let i = 0; i < files.length; i++) {
       const item = files[i];
       item.status = 'Converting';
       renderQueue();
       try {
-        const pdf = await convertFile(item.file, i, files.length);
-        let name = `${safeFilename(item.file.name)}_white.pdf`;
-        let suffix = 2;
-        while (names.has(name.toLowerCase())) name = `${safeFilename(item.file.name)}_white_${suffix++}.pdf`;
+        const pdf = await convertFile(item.file, i, files.length, background);
+        let name = `${safeFilename(item.file.name)}_${suffix}.pdf`;
+        let duplicate = 2;
+        while (names.has(name.toLowerCase())) name = `${safeFilename(item.file.name)}_${suffix}_${duplicate++}.pdf`;
         names.add(name.toLowerCase());
         item.result = { bytes: pdf, name };
         item.status = 'Done';
